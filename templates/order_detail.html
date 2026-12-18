@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order['id'] }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container page-head">
+  <div>
+    {% if g.user and g.user['role'] == 'customer' %}
+      <a class="back-link" href="{{ url_for('my_orders') }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-5-5 5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Back to my orders
+      </a>
+    {% else %}
+      <a class="back-link" href="{{ url_for('admin_dashboard') }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-5-5 5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Back to dashboard
+      </a>
+    {% endif %}
+    <p class="eyebrow">Order details</p>
+    <h1 class="page-title">Order #{{ order['id'] }}</h1>
+    <p class="page-sub">Placed on {{ order['created_at']|datetime }}.</p>
+  </div>
+</div>
+
+<div class="container">
+  {% if just_placed %}
+    <div class="order-success-banner" role="status" data-clear-cart>
+      <div class="success-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h2>Order placed successfully!</h2>
+        <p>Thank you, {{ order['customer_name'].split(' ')[0] }}. We’ve received your order and the kitchen will get started shortly. You can track its status below.</p>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="order-layout">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Items in this order</h2>
+        <span class="muted" style="font-size:0.84rem;">{{ items|length }} item{{ '' if items|length == 1 else 's' }}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="num">Price</th>
+              <th class="num">Qty</th>
+              <th class="num">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td class="td-strong">{{ item['food_name'] }}</td>
+                <td class="num">{{ item['unit_price']|money }}</td>
+                <td class="num">{{ item['quantity'] }}</td>
+                <td class="num td-strong">{{ (item['unit_price'] * item['quantity'])|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="panel-body" style="border-top:1px solid var(--line); padding-top:16px; padding-bottom:16px;">
+        <div class="summary-row" style="padding:4px 0;"><span>Delivery</span><strong style="color:#4f7a57;">Free</strong></div>
+        <div class="summary-row total" style="padding:8px 0 0;"><span>Total paid</span><strong>{{ order['total']|money }}</strong></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Delivery & status</h2>
+      </div>
+      <div class="panel-body">
+        {% set s = order['status'] %}
+        {% set badge = 'badge-pending' %}
+        {% if s == 'Accepted' %}{% set badge = 'badge-accepted' %}
+        {% elif s == 'Preparing' %}{% set badge = 'badge-preparing' %}
+        {% elif s == 'Out for delivery' %}{% set badge = 'badge-out' %}
+        {% elif s == 'Delivered' %}{% set badge = 'badge-delivered' %}
+        {% elif s == 'Cancelled' %}{% set badge = 'badge-cancelled' %}
+        {% endif %}
+
+        <div class="order-meta">
+          <div class="meta-row">
+            <span class="meta-label">Status</span>
+            <span class="meta-value"><span class="badge {{ badge }}">{{ s }}</span></span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Name</span>
+            <span class="meta-value">{{ order['customer_name'] }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Phone</span>
+            <span class="meta-value">{{ order['phone'] }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Address</span>
+            <span class="meta-value">{{ order['address'] }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Order ID</span>
+            <span class="meta-value">#{{ order['id'] }}</span>
+          </div>
+        </div>
+
+        <div class="summary-note" style="margin-top:20px;">
+          Need help with this order? Keep your order ID handy when you contact us.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container page-head">
+  <div class="page-head-row">
+    <div>
+      <p class="eyebrow">Kitchen management</p>
+      <h1 class="page-title">Admin dashboard</h1>
+      <p class="page-sub">Manage orders and menu items. Changes you make here are reflected for customers right away.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card accent">
+      <span class="stat-label">Today's orders</span>
+      <div class="stat-value">{{ stats['today_orders'] }}</div>
+      <p class="stat-meta">Orders placed today</p>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Pending</span>
+      <div class="stat-value">{{ stats['pending'] }}</div>
+      <p class="stat-meta">Awaiting action</p>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Menu items</span>
+      <div class="stat-value">{{ stats['food_count'] }}</div>
+      <p class="stat-meta">Total dishes listed</p>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Customers</span>
+      <div class="stat-value">{{ stats['customers'] }}</div>
+      <p class="stat-meta">Registered accounts</p>
+    </div>
+  </div>
+
+  <div class="dash-stack">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Recent orders</h2>
+          <p class="muted" style="font-size:0.82rem; margin-top:4px;">Latest 100 orders, newest first.</p>
+        </div>
+      </div>
+      {% if orders %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th class="num">Total</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th class="actions">Update</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in orders %}
+                {% set s = o['status'] %}
+                {% set badge = 'badge-pending' %}
+                {% if s == 'Accepted' %}{% set badge = 'badge-accepted' %}
+                {% elif s == 'Preparing' %}{% set badge = 'badge-preparing' %}
+                {% elif s == 'Out for delivery' %}{% set badge = 'badge-out' %}
+                {% elif s == 'Delivered' %}{% set badge = 'badge-delivered' %}
+                {% elif s == 'Cancelled' %}{% set badge = 'badge-cancelled' %}
+                {% endif %}
+                <tr>
+                  <td class="td-strong"><a href="{{ url_for('order_detail', order_id=o['id']) }}">#{{ o['id'] }}</a></td>
+                  <td>
+                    <div class="td-strong">{{ o['customer_name'] }}</div>
+                    <div class="td-muted">{{ o['email'] }}</div>
+                  </td>
+                  <td class="td-muted">{{ o['phone'] }}</td>
+                  <td class="num td-strong">{{ o['total']|money }}</td>
+                  <td><span class="badge {{ badge }}">{{ s }}</span></td>
+                  <td class="td-muted" style="white-space:nowrap;">{{ o['created_at']|datetime }}</td>
+                  <td class="actions">
+                    <form method="post" action="{{ url_for('update_order', order_id=o['id']) }}" style="display:inline-flex; gap:8px; align-items:center; justify-content:flex-end;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <label class="sr-only" for="status-{{ o['id'] }}" style="position:absolute;left:-9999px;">Status for order {{ o['id'] }}</label>
+                      <select class="inline-select" name="status" id="status-{{ o['id'] }}">
+                        {% for opt in ['Pending','Accepted','Preparing','Out for delivery','Delivered','Cancelled'] %}
+                          <option value="{{ opt }}" {% if o['status'] == opt %}selected{% endif %}>{{ opt }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-outline btn-xs">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state" style="border:none; box-shadow:none;">
+          <h3>No orders yet</h3>
+          <p>New orders will appear here as customers place them.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Menu items</h2>
+            <p class="muted" style="font-size:0.82rem; margin-top:4px;">Toggle availability or edit details using the form.</p>
+          </div>
+        </div>
+        {% if foods %}
+          <div class="table-wrap">
+            <table class="table table-compact">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th class="num">Price</th>
+                  <th>Status</th>
+                  <th class="actions">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for f in foods %}
+                  <tr>
+                    <td>
+                      <div class="td-strong">{{ f['name'] }}</div>
+                      <div class="td-muted">#{{ f['id'] }}</div>
+                    </td>
+                    <td class="td-muted">{{ f['category'] }}</td>
+                    <td class="num">{{ f['price']|money }}</td>
+                    <td>
+                      {% if f['available'] %}
+                        <span class="badge badge-available">Available</span>
+                      {% else %}
+                        <span class="badge badge-unavailable">Hidden</span>
+                      {% endif %}
+                    </td>
+                    <td class="actions">
+                      <div style="display:inline-flex; gap:6px; align-items:center;">
+                        <button type="button" class="btn btn-ghost btn-xs" data-edit-food
+                          data-id="{{ f['id'] }}"
+                          data-name="{{ f['name']|e }}"
+                          data-desc="{{ f['description']|e }}"
+                          data-category="{{ f['category']|e }}"
+                          data-price="{{ '%.2f'|format(f['price']) }}"
+                          data-image="{{ f['image_url']|e }}">Edit</button>
+                        <form method="post" action="{{ url_for('toggle_food', food_id=f['id']) }}" style="display:inline;">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                          <button type="submit" class="btn btn-outline btn-xs">{% if f['available'] %}Hide{% else %}Show{% endif %}</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state" style="border:none; box-shadow:none;">
+            <h3>No menu items</h3>
+            <p>Add your first dish using the form.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="foodFormTitle">Add a menu item</h2>
+            <p class="muted" style="font-size:0.82rem; margin-top:4px;">Create a new dish or edit an existing one.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetFoodForm" style="display:none;">Clear</button>
+        </div>
+        <div class="panel-body">
+          <form method="post" action="{{ url_for('save_food') }}" id="foodForm" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="food_id" id="food_id" value="">
+
+            <div class="field">
+              <label for="name">Dish name</label>
+              <input class="input" type="text" id="name" name="name" required maxlength="120" placeholder="e.g. Paneer Butter Masala">
+            </div>
+
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea class="input" id="description" name="description" maxlength="300" placeholder="A short, appetising description"></textarea>
+            </div>
+
+            <div class="admin-form-grid">
+              <div class="field">
+                <label for="category">Category</label>
+                <select class="input" id="category" name="category" required>
+                  {% for c in categories %}
+                    <option value="{{ c }}">{{ c }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field">
+                <label for="price">Price (₹)</label>
+                <input class="input" type="number" id="price" name="price" required min="0" max="100000" step="0.01" placeholder="0.00">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="image_url">Image URL</label>
+              <input class="input" type="url" id="image_url" name="image_url" placeholder="https://..." maxlength="500">
+              <p class="field-hint">Use a direct image URL (https://). A good photo makes the dish more appealing.</p>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="foodSubmitBtn">Save item</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var form = document.getElementById('foodForm');
+    if (!form) return;
+    var title = document.getElementById('foodFormTitle');
+    var resetBtn = document.getElementById('resetFoodForm');
+    var submitBtn = document.getElementById('foodSubmitBtn');
+    var fields = {
+      id: document.getElementById('food_id'),
+      name: document.getElementById('name'),
+      description: document.getElementById('description'),
+      category: document.getElementById('category'),
+      price: document.getElementById('price'),
+      image_url: document.getElementById('image_url')
+    };
+
+    function clearForm() {
+      form.reset();
+      fields.id.value = '';
+      title.textContent = 'Add a menu item';
+      submitBtn.textContent = 'Save item';
+      resetBtn.style.display = 'none';
+    }
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-edit-food]');
+      if (!btn) return;
+      fields.id.value = btn.getAttribute('data-id') || '';
+      fields.name.value = btn.getAttribute('data-name') || '';
+      fields.description.value = btn.getAttribute('data-desc') || '';
+      fields.category.value = btn.getAttribute('data-category') || '';
+      fields.price.value = btn.getAttribute('data-price') || '';
+      fields.image_url.value = btn.getAttribute('data-image') || '';
+      title.textContent = 'Edit menu item #' + fields.id.value;
+      submitBtn.textContent = 'Update item';
+      resetBtn.style.display = 'inline-flex';
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      fields.name.focus();
+    });
+
+    resetBtn.addEventListener('click', clearForm);
+  })();
+</script>
+{% endblock %}

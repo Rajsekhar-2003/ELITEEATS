@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Your cart — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container page-head">
+  <div class="page-head-row">
+    <div>
+      <p class="breadcrumb"><a href="{{ url_for('index') }}">Home</a> <span class="sep">/</span> <span>Cart</span></p>
+      <p class="eyebrow">Your order</p>
+      <h1 class="page-title">Your cart</h1>
+      <p class="page-sub">Review your items, then add your delivery details to place the order.</p>
+    </div>
+    <a class="section-link" href="{{ url_for('menu') }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="transform:scaleX(-1)"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Continue shopping
+    </a>
+  </div>
+</div>
+
+<div class="container">
+  <div id="cartEmpty" class="empty-state" style="display:none;">
+    <div class="empty-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M3 5h2l2.1 9.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 1.94-1.52L19.5 8H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="18.5" r="1.25" fill="currentColor"/><circle cx="16.5" cy="18.5" r="1.25" fill="currentColor"/></svg>
+    </div>
+    <h3>Your cart is empty</h3>
+    <p>Looks like you haven’t added anything yet. Discover something delicious on the menu.</p>
+    <a class="btn btn-primary" href="{{ url_for('menu') }}">Browse the menu</a>
+  </div>
+
+  <div class="cart-layout" id="cartLayout">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Items in your cart</h2>
+        <span class="muted" style="font-size:0.84rem;">Prices shown per item</span>
+      </div>
+      <div class="cart-list" id="cartItems" aria-live="polite">
+        <!-- Rendered by app.js -->
+      </div>
+    </div>
+
+    <div class="dash-stack" style="gap: 20px;">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Order summary</h2>
+        </div>
+        <div class="panel-body" id="cartSummary">
+          <!-- Rendered by app.js -->
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Delivery details</h2>
+        </div>
+        <div class="panel-body">
+          {% if g.user and g.user['role'] == 'customer' %}
+            <form method="post" action="{{ url_for('checkout') }}" id="checkoutForm" class="form-stack">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="items_json" id="itemsJsonInput" value="[]">
+
+              <div class="field">
+                <label for="name">Full name</label>
+                <input class="input" type="text" id="name" name="name" required minlength="2" maxlength="80" autocomplete="name" placeholder="Your name" value="{{ g.user['name'] }}">
+              </div>
+
+              <div class="field">
+                <label for="phone">Phone number</label>
+                <input class="input" type="tel" id="phone" name="phone" required minlength="8" maxlength="20" autocomplete="tel" placeholder="For delivery updates">
+              </div>
+
+              <div class="field">
+                <label for="address">Delivery address</label>
+                <textarea class="input" id="address" name="address" required minlength="8" maxlength="300" placeholder="House / flat, street, landmark" autocomplete="street-address"></textarea>
+                <p class="field-hint">Please include a landmark so we can find you easily.</p>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">Place order</button>
+                <p class="field-hint" style="text-align:center; margin:0;">You’ll confirm your order on the next screen.</p>
+              </div>
+            </form>
+          {% elif g.user %}
+            <div class="auth-note" style="margin-top:0;">
+              <strong>Customer account required.</strong>
+              <p style="margin:6px 0 0;">You’re signed in as a {{ g.user['role'] }}. Only customer accounts can place orders.</p>
+            </div>
+          {% else %}
+            <p class="muted" style="font-size:0.92rem; line-height:1.7; margin-bottom:16px;">Please log in to place your order. Your cart will be saved on this device.</p>
+            <a class="btn btn-primary btn-block" href="{{ url_for('login', next=url_for('cart')) }}">Log in to check out</a>
+            <p class="auth-alt" style="margin-top:16px;">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

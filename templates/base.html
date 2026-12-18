@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <meta name="description" content="Elite Eats — fresh food, fast ordering, made with care.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="{{ site_name }} home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.58 3 4 6.13 4 10c0 2.2 1.16 4.15 3 5.45V21l3.2-1.6c.58.1 1.18.15 1.8.15 4.42 0 8-3.13 8-6.55C20 6.13 16.42 3 12 3Z" fill="currentColor" opacity=".18"/><path d="M7 10.5c0-2.49 2.24-4.5 5-4.5s5 2.01 5 4.5-2.24 4.5-5 4.5c-.62 0-1.22-.1-1.77-.28L8 16v-2.02A4.3 4.3 0 0 1 7 10.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 10.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">ELITE <span class="brand-accent">EATS</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary">
+        <a class="nav-link {% if request.endpoint == 'index' %}is-active{% endif %}" href="{{ url_for('index') }}">Home</a>
+        <a class="nav-link {% if request.endpoint == 'menu' %}is-active{% endif %}" href="{{ url_for('menu') }}">Menu</a>
+        {% if g.user and g.user['role'] == 'customer' %}
+          <a class="nav-link {% if request.endpoint == 'my_orders' %}is-active{% endif %}" href="{{ url_for('my_orders') }}">My Orders</a>
+        {% endif %}
+        {% if g.user and g.user['role'] in ['admin','owner'] %}
+          <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}is-active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin</a>
+        {% endif %}
+        {% if g.user and g.user['role'] == 'owner' %}
+          <a class="nav-link {% if request.endpoint == 'owner_dashboard' %}is-active{% endif %}" href="{{ url_for('owner_dashboard') }}">Owner</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        <a class="cart-pill" href="{{ url_for('cart') }}" aria-label="Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5h2l2.1 9.2a2 2 0 0 0 2 1.6h6.9a2 2 0 0 0 1.94-1.52L19.5 8H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="18.5" r="1.25" fill="currentColor"/><circle cx="16.5" cy="18.5" r="1.25" fill="currentColor"/></svg>
+          <span>Cart</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+
+        {% if g.user %}
+          <div class="user-chip" title="{{ g.user['email'] }}">
+            <span class="user-avatar" aria-hidden="true">{{ g.user['name'][:1]|upper }}</span>
+            <span class="user-name">{{ g.user['name'].split(' ')[0] }}</span>
+          </div>
+          <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+          </form>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('login') }}">Log in</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('register') }}">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container flash-stack" aria-live="polite">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span class="alert-dot" aria-hidden="true"></span>
+              <span class="alert-msg">{{ message }}</span>
+              <button class="alert-close" type="button" aria-label="Dismiss" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand brand-footer">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7 10.5c0-2.49 2.24-4.5 5-4.5s5 2.01 5 4.5-2.24 4.5-5 4.5c-.62 0-1.22-.1-1.77-.28L8 16v-2.02A4.3 4.3 0 0 1 7 10.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 10.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <span class="brand-name">ELITE <span class="brand-accent">EATS</span></span>
+        </div>
+        <p class="footer-tagline">Good food, thoughtfully made. Order your favourites from a kitchen that cares about quality.</p>
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">Explore</p>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('menu') }}">Menu</a>
+        <a href="{{ url_for('cart') }}">Cart</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">Account</p>
+        {% if g.user %}
+          <a href="{{ url_for('dashboard_router') }}">My dashboard</a>
+          <span class="footer-muted">Signed in as {{ g.user['name'] }}</span>
+        {% else %}
+          <a href="{{ url_for('login') }}">Log in</a>
+          <a href="{{ url_for('register') }}">Create account</a>
+        {% endif %}
+      </div>
+      <div class="footer-col">
+        <p class="footer-heading">Kitchen promise</p>
+        <p class="footer-muted">Fresh ingredients, honest pricing, and orders prepared with care. For private/local use.</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; {{ 2026 }} {{ site_name }}. Crafted with care.</span>
+      <span class="footer-muted">Made for your neighbourhood.</span>
+    </div>
+  </footer>
+
+  <script>
+    window.APP = {
+      csrf: {{ csrf_token|tojson }},
+      isLoggedIn: {{ (g.user is not none)|tojson }},
+      loginUrl: {{ url_for('login')|tojson }},
+      cartUrl: {{ url_for('cart')|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

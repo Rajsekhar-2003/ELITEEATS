@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }} — Fresh food, made with care{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Your neighbourhood kitchen</p>
+      <h1>Good food, made fresh and served with care.</h1>
+      <p class="lead">From comforting biryanis to crisp snacks and sweet treats, Elite Eats brings honest flavours to your table. Browse the menu, place your order, and we’ll take care of the rest.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ url_for('menu') }}">Browse the menu</a>
+        <a class="btn btn-outline" href="#popular">See popular dishes</a>
+      </div>
+      <div class="trust-row">
+        <span class="trust-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M7 7c1.5-1.5 3.2-2.2 5-2.2 2.8 0 4.5 1.5 4.5 3.6 0 2.2-1.6 3.2-4.8 3.8-2.9.6-4.7 1.6-4.7 3.9 0 2.2 1.9 3.7 4.8 3.7 1.9 0 3.7-.7 5.2-2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Honest pricing
+        </span>
+        <span class="trust-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/></svg>
+          Prepared fresh
+        </span>
+        <span class="trust-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10l2-2h3l2-3h4l2 3h3l2 2v7a1 1 0 0 1-1 1h-1.5a2.5 2.5 0 0 1-5 0h-3a2.5 2.5 0 0 1-5 0H4a1 1 0 0 1-1-1v-7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.5" cy="17.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="17.5" r="1.5" fill="currentColor"/></svg>
+          Fast local delivery
+        </span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-photo-frame">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80&auto=format&fit=crop" alt="A table with a variety of freshly prepared dishes" loading="eager" fetchpriority="high">
+      </div>
+      <div class="floating-note" aria-hidden="true">
+        <span class="note-label">From our kitchen</span>
+        <p class="note-text">Freshly prepared, every day.</p>
+        <span class="note-sub">Simple ingredients. Real flavour.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Browse by category</span>
+        <h2 class="section-title">What are you in the mood for?</h2>
+        <p class="section-desc">A few favourites to get you started. Pick a category and find something you’ll love.</p>
+      </div>
+    </div>
+
+    <div class="category-grid">
+      {% set cat_icons = {
+        'Biryani': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11h16M6 11c0-3 2.5-5.5 6-5.5s6 2.5 6 5.5M5 11l1.2 6.2c.2 1 .9 1.8 1.9 1.8h7.8c1 0 1.7-.8 1.9-1.8L19 11" stroke-linecap="round"/></svg>',
+        'Pizza': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4 4.5 18.5c2 .9 4.5 1.5 7.5 1.5s5.5-.6 7.5-1.5L12 4Z"/><path d="M8.2 12.5 12 20l3.8-7.5" /><circle cx="11" cy="11" r=".8" fill="currentColor" stroke="none"/><circle cx="13.5" cy="14.5" r=".8" fill="currentColor" stroke="none"/></svg>',
+        'Burger': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 10c0-2.8 3.1-5 7-5s7 2.2 7 5" stroke-linecap="round"/><path d="M4 13h16M4 16h16" stroke-linecap="round"/><path d="M5 13c0 2.8 3.1 5 7 5s7-2.2 7-5"/></svg>',
+        'Chinese': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 7h10l-1 10.5c-.1 1-.9 1.5-1.8 1.5h-4.4c-.9 0-1.7-.5-1.8-1.5L7 7Z"/><path d="M9 7 14 4M12 7l3-3" stroke-linecap="round"/></svg>',
+        'Snacks': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 8c0-2.2 2.2-4 5-4s5 1.8 5 4v8c0 2.2-2.2 4-5 4s-5-1.8-5-4V8Z"/><path d="M7 11h10" stroke-linecap="round"/></svg>',
+        'Drinks': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 4h8l-1 15H9L8 4Z"/><path d="M7 8h10" stroke-linecap="round"/></svg>',
+        'Dessert': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 12a4 4 0 1 1 8 0"/><path d="M7 12h10v2a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-2Z"/><path d="M12 8V5" stroke-linecap="round"/></svg>'
+      } %}
+      {% for cat in ['Biryani','Pizza','Burger','Chinese','Snacks','Drinks','Dessert'] %}
+        <a class="category-card" href="{{ url_for('menu', category=cat) }}">
+          <span class="category-icon" aria-hidden="true">{{ cat_icons.get(cat, '')|safe }}</span>
+          <span>
+            <span class="category-name">{{ cat }}</span>
+            <span class="category-meta">Explore dishes</span>
+          </span>
+          <svg class="category-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="popular">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Popular picks</span>
+        <h2 class="section-title">Loved by our customers</h2>
+        <p class="section-desc">A few of our most-ordered dishes, made fresh and ready when you are.</p>
+      </div>
+      <a class="section-link" href="{{ url_for('menu') }}">
+        View full menu
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </a>
+    </div>
+
+    {% if foods %}
+      <div class="food-grid">
+        {% for food in foods[:8] %}
+          <article class="food-card">
+            <div class="food-media">
+              <img src="{{ food['image_url'] or 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80&auto=format&fit=crop' }}" alt="{{ food['name'] }}" loading="lazy">
+              <span class="food-badge">{{ food['category'] }}</span>
+            </div>
+            <div class="food-body">
+              <p class="food-category">{{ food['category'] }}</p>
+              <h3 class="food-name">{{ food['name'] }}</h3>
+              <p class="food-desc">{{ food['description'] or 'A house favourite, prepared fresh to order.' }}</p>
+              <div class="food-bottom">
+                <span class="food-price">{{ food['price']|money }}</span>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-add"
+                  data-add-to-cart
+                  data-id="{{ food['id'] }}"
+                  data-name="{{ food['name'] }}"
+                  data-price="{{ '%.2f'|format(food['price']) }}"
+                  data-image="{{ food['image_url'] or '' }}">
+                  <span class="btn-icon" aria-hidden="true">+</span> Add
+                </button>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M7 7v12m10-12v12M9 7V5h6v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Our menu is being prepared</h3>
+        <p>Fresh dishes will appear here soon. Please check back in a little while.</p>
+        <a class="btn btn-outline" href="{{ url_for('menu') }}">Go to menu</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Why Elite Eats</span>
+        <h2 class="section-title">Simple food, done properly</h2>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-item">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3 9.5 8.5 3.5 9.3l4.4 4.2-1.1 6 5.2-2.9 5.2 2.9-1.1-6 4.4-4.2-6-.8L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Quality ingredients</h3>
+        <p>We keep the menu focused so every dish gets the attention it deserves, from prep to plate.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h10v8H4V7Zm10 2h3l3 3v3h-6V9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.5" cy="17.5" r="1.5" stroke="currentColor" stroke-width="1.6"/><circle cx="17.5" cy="17.5" r="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <h3>Reliable delivery</h3>
+        <p>Place your order in a few taps and track its status from the kitchen to your door.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-4.4-7-10.2a4.2 4.2 0 0 1 7-2.7 4.2 4.2 0 0 1 7 2.7C19 16.6 12 21 12 21Z" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <h3>Made with care</h3>
+        <p>A local kitchen with a simple promise: warm food, fair prices, and friendly service.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="promo-banner">
+  <div class="container promo-inner">
+    <div>
+      <span class="section-kicker">Ready when you are</span>
+      <h2>Hungry? Let’s fix that.</h2>
+      <p>Browse the full menu and build your order in minutes. Fresh, comforting, and just a few clicks away.</p>
+    </div>
+    <div>
+      <a class="btn btn-primary" href="{{ url_for('menu') }}">Order from the menu</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

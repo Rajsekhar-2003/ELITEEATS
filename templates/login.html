@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Log in — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+  <div class="auth-card">
+    <div class="auth-head">
+      <p class="eyebrow">Welcome back</p>
+      <h1>Log in to your account</h1>
+      <p>Good to see you again. Sign in to order your favourites and track your deliveries.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('login') }}" class="form-stack" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input class="input" type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com" value="{{ request.form.get('email', '') }}">
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="input" type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </div>
+    </form>
+
+    <p class="auth-alt">Don’t have an account? <a href="{{ url_for('register') }}">Create one</a></p>
+    <div class="auth-note">For your security, accounts may be temporarily locked after several failed sign-in attempts.</div>
+  </div>
+</div>
+{% endblock %}

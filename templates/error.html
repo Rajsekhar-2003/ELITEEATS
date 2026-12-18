@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 60px 0 40px;">
+  <div class="empty-state" style="max-width: 680px; margin: 0 auto; padding: 56px 32px;">
+    <p class="eyebrow" style="justify-content:center;">Error {{ code }}</p>
+    <h1 style="font-family: var(--serif); font-size: 2.2rem; color: #2a211c; margin: 10px 0 12px;">Something went wrong</h1>
+    <p style="color: var(--ink-muted); line-height: 1.8; margin-bottom: 24px;">{{ message }}</p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a class="btn btn-primary" href="{{ url_for('index') }}">Go to home</a>
+      <a class="btn btn-outline" href="{{ url_for('menu') }}">Browse menu</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

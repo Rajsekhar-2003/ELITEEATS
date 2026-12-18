@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}My orders — {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container page-head">
+  <div class="page-head-row">
+    <div>
+      <p class="eyebrow">Your account</p>
+      <h1 class="page-title">My orders</h1>
+      <p class="page-sub">Track your recent orders and see their status in one place.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('menu') }}">Order something new</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Order history</h2>
+      <span class="muted" style="font-size:0.84rem;">{{ orders|length }} order{{ '' if orders|length == 1 else 's' }}</span>
+    </div>
+
+    {% if orders %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th class="num">Total</th>
+              <th class="actions">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+              {% set s = o['status'] %}
+              {% set badge = 'badge-pending' %}
+              {% if s == 'Accepted' %}{% set badge = 'badge-accepted' %}
+              {% elif s == 'Preparing' %}{% set badge = 'badge-preparing' %}
+              {% elif s == 'Out for delivery' %}{% set badge = 'badge-out' %}
+              {% elif s == 'Delivered' %}{% set badge = 'badge-delivered' %}
+              {% elif s == 'Cancelled' %}{% set badge = 'badge-cancelled' %}
+              {% endif %}
+              <tr>
+                <td class="td-strong">#{{ o['id'] }}</td>
+                <td class="td-muted">{{ o['created_at']|datetime }}</td>
+                <td><span class="badge {{ badge }}">{{ s }}</span></td>
+                <td class="num td-strong">{{ o['total']|money }}</td>
+                <td class="actions"><a class="btn btn-ghost btn-sm" href="{{ url_for('order_detail', order_id=o['id']) }}">View</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state" style="border:none; border-radius:0; box-shadow:none;">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M7 7h10v12H7V7Z" stroke="currentColor" stroke-width="1.6"/><path d="M9 7V5h6v2M9 11h6M9 15h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>No orders yet</h3>
+        <p>When you place an order, it will show up here so you can track it easily.</p>
+        <a class="btn btn-primary" href="{{ url_for('menu') }}">Browse the menu</a>
+      </div>
+    {% endif %}
+  </div>
+  <div style="height: 28px;"></div>
+</div>
+{% endblock %}
